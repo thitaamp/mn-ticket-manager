@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MN Ticket Manager - Ampack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .mode-selector {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #6c757d;
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-container {
+            padding: 20px;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="datetime-local"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .readonly-field {
+            background-color: #f8f9fa;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .search-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input-group input {
+            flex: 1;
+        }
+
+        .search-input-group button {
+            padding: 12px 24px;
+            white-space: nowrap;
+        }
+
+        .ticket-info-card {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .ticket-info-card h3 {
+            color: #2980b9;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .ticket-info-row {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .ticket-info-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-open {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-assigned {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-in-progress {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-closed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-reopened {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .priority-high {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+
+        .priority-medium {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .priority-low {
+            color: #27ae60;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .mode-btn {
+                font-size: 14px;
+                padding: 12px;
+            }
+
+            .form-container {
+                padding: 15px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .search-input-group {
+                flex-direction: column;
+            }
+
+            .ticket-info-row {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 MN Ticket Manager</h1>
+            <p>Ampack Maintenance System</p>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('assign')">Assign Ticket</button>
+            <button class="mode-btn" onclick="switchMode('update')">Update Progress</button>
+            <button class="mode-btn" onclick="switchMode('close')">Close/Reopen</button>
+        </div>
+
+        <div class="form-container">
+            <div id="messageArea"></div>
+            <div id="loadingArea" class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px;">Processing...</p>
+            </div>
+
+            <!-- ASSIGN MODE -->
+            <div id="assignSection" class="form-section active">
+                <div class="search-section">
+                    <div class="search-input-group">
+                        <input type="text" id="searchTicketAssign" placeholder="Enter Ticket ID (e.g., MN-001)">
+                        <button class="btn btn-primary" onclick="loadTicket('assign')">Load Ticket</button>
+                    </div>
+                </div>
+
+                <div id="ticketInfoAssign"></div>
+
+                <form id="assignForm">
+                    <div class="form-group">
+                        <label>Ticket ID <span class="required">*</span></label>
+                        <input type="text" id="ticketIdAssign" class="readonly-field" readonly required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Assign To <span class="required">*</span></label>
+                        <select id="assignTo" required>
+                            <option value="">Select MN Team Member</option>
+                            <option value="Somchai">Somchai (Bangbon)</option>
+                            <option value="Prasert">Prasert (Bangbon)</option>
+                            <option value="Wichai">Wichai (Samut Sakhon)</option>
+                            <option value="Narong">Narong (Samut Sakhon)</option>
+                            <option value="Surasak">Surasak (Both Plants)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Priority <span class="required">*</span></label>
+                        <select id="priority" required>
+                            <option value="">Select Priority</option>
+                            <option value="High">High - Production Stopped</option>
+                            <option value="Medium">Medium - Degraded Performance</option>
+                            <option value="Low">Low - Scheduled Work</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Completion Date/Time</label>
+                        <input type="datetime-local" id="targetDate">
+                        <div class="help-text">Optional: Set deadline for this ticket</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Assignment Notes</label>
+                        <textarea id="assignmentNotes" placeholder="Add instructions or special requirements for the assigned technician..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Assign Ticket</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm('assign')">Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- UPDATE MODE -->
+            <div id="updateSection" class="form-section">
+                <div class="search-section">
+                    <div class="search-input-group">
+                        <input type="text" id="searchTicketUpdate" placeholder="Enter Ticket ID (e.g., MN-001)">
+                        <button class="btn btn-primary" onclick="loadTicket('update')">Load Ticket</button>
+                    </div>
+                </div>
+
+                <div id="ticketInfoUpdate"></div>
+
+                <form id="updateForm">
+                    <div class="form-group">
+                        <label>Ticket ID <span class="required">*</span></label>
+                        <input type="text" id="ticketIdUpdate" class="readonly-field" readonly required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Status <span class="required">*</span></label>
+                        <select id="updateStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="Assigned">Assigned - Not Started</option>
+                            <option value="In Progress">In Progress - Working On It</option>
+                            <option value="Waiting Parts">Waiting for Parts/Materials</option>
+                            <option value="Testing">Testing After Repair</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Root Cause Analysis</label>
+                        <textarea id="rootCause" placeholder="What caused the problem? Be specific...&#10;&#10;Example:&#10;- Bearing worn out due to lack of lubrication&#10;- Belt tension too loose causing slippage&#10;- Sensor misalignment after recent maintenance"></textarea>
+                        <div class="help-text">Document your findings during troubleshooting</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Action Taken</label>
+                        <textarea id="actionTaken" placeholder="What did you do to fix it?&#10;&#10;Example:&#10;- Replaced bearing and applied proper lubrication&#10;- Adjusted belt tension to specification&#10;- Realigned sensor and verified operation"></textarea>
+                        <div class="help-text">Record all repair steps performed</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Parts Used</label>
+                        <textarea id="partsUsed" placeholder="List parts/materials consumed:&#10;- Part number, description, quantity&#10;&#10;Example:&#10;- BRG-6204-2RS, Deep Groove Bearing, 2 pcs&#10;- LUB-001, Grease (SKF), 100g"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Progress Notes</label>
+                        <textarea id="progressNotes" placeholder="Any updates, challenges, or additional information..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Update Ticket</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm('update')">Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- CLOSE/REOPEN MODE -->
+            <div id="closeSection" class="form-section">
+                <div class="search-section">
+                    <div class="search-input-group">
+                        <input type="text" id="searchTicketClose" placeholder="Enter Ticket ID (e.g., MN-001)">
+                        <button class="btn btn-primary" onclick="loadTicket('close')">Load Ticket</button>
+                    </div>
+                </div>
+
+                <div id="ticketInfoClose"></div>
+
+                <form id="closeForm">
+                    <div class="form-group">
+                        <label>Ticket ID <span class="required">*</span></label>
+                        <input type="text" id="ticketIdClose" class="readonly-field" readonly required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Action <span class="required">*</span></label>
+                        <select id="closeAction" required onchange="toggleCloseFields()">
+                            <option value="">Select Action</option>
+                            <option value="Close">Close Ticket - Work Completed</option>
+                            <option value="Reopen">Reopen Ticket - Issue Not Resolved</option>
+                        </select>
+                    </div>
+
+                    <div id="closeFields" style="display: none;">
+                        <div class="form-group">
+                            <label>Final Root Cause <span class="required">*</span></label>
+                            <textarea id="finalRootCause" placeholder="Confirmed root cause of the problem..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Final Solution <span class="required">*</span></label>
+                            <textarea id="finalSolution" placeholder="Complete description of repair/solution..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Verification</label>
+                            <textarea id="verification" placeholder="How was the fix verified?&#10;&#10;Example:&#10;- Ran machine for 30 minutes - no issues&#10;- Tested under load conditions&#10;- Checked all parameters within spec"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Preventive Action</label>
+                            <textarea id="preventiveAction" placeholder="What can prevent this from happening again?&#10;&#10;Example:&#10;- Add weekly lubrication to PM schedule&#10;- Update operator training&#10;- Increase inspection frequency"></textarea>
+                        </div>
+                    </div>
+
+                    <div id="reopenFields" style="display: none;">
+                        <div class="form-group">
+                            <label>Reason for Reopening <span class="required">*</span></label>
+                            <textarea id="reopenReason" placeholder="Why is this ticket being reopened?&#10;&#10;Example:&#10;- Problem recurred after 2 hours&#10;- Initial fix was incomplete&#10;- Different issue discovered"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>New Priority</label>
+                            <select id="reopenPriority">
+                                <option value="">Keep Current Priority</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Closing Notes</label>
+                        <textarea id="closingNotes" placeholder="Any additional comments..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-success" id="submitCloseBtn">Submit</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm('close')">Clear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+        // Mode switching
+        function switchMode(mode) {
+            // Update buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update sections
+            document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
+            
+            if (mode === 'assign') {
+                document.getElementById('assignSection').classList.add('active');
+            } else if (mode === 'update') {
+                document.getElementById('updateSection').classList.add('active');
+            } else if (mode === 'close') {
+                document.getElementById('closeSection').classList.add('active');
+            }
+
+            clearMessage();
+        }
+
+        // Load ticket data
+        async function loadTicket(mode) {
+            const ticketId = document.getElementById(`searchTicket${mode.charAt(0).toUpperCase() + mode.slice(1)}`).value.trim().toUpperCase();
+            
+            if (!ticketId) {
+                showMessage('Please enter a Ticket ID', 'error');
+                return;
+            }
+
+            showLoading(true);
+            clearMessage();
+
+            try {
+                const response = await fetch(`${SCRIPT_URL}?action=getTicket&ticketId=${ticketId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    displayTicketInfo(data.ticket, mode);
+                    populateForm(data.ticket, mode);
+                    showMessage(`Ticket ${ticketId} loaded successfully`, 'success');
+                } else {
+                    showMessage(data.message || 'Ticket not found', 'error');
+                }
+            } catch (error) {
+                showMessage('Error loading ticket: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Display ticket information card
+        function displayTicketInfo(ticket, mode) {
+            const infoDiv = document.getElementById(`ticketInfo${mode.charAt(0).toUpperCase() + mode.slice(1)}`);
+            
+            const statusClass = ticket.status.toLowerCase().replace(' ', '-');
+            const priorityClass = ticket.priority.toLowerCase();
+
+            infoDiv.innerHTML = `
+                <div class="ticket-info-card">
+                    <h3>📋 Ticket Information</h3>
+                    <div class="ticket-info-row">
+                        <span class="ticket-info-label">Ticket ID:</span>
+                        <span><strong>${ticket.ticketId}</strong></span>
+                    </div>
+                    <div class="ticket-info-row">
+                        <span class="ticket-info-label">Status:</span>
+                        <span><span class="status-badge status-${statusClass}">${ticket.status}</span></span>
+                    </div>
+                    <div class="ticket-info-row">
+                        <span class="ticket-info-label">Priority:</span>
+                        <span class="priority-${priorityClass}">${ticket.priority}</span>
+                    </div>
+                    <div class="ticket-info-row">
+                        <span class="ticket-info-label">Plant:</span>
+                        <span>${ticket.plant}</span>
+                    </div>
+                    <div class="ticket-info-row">
+                        <span class="ticket-info-label">Machine:</span>
+                        <span>${ticket.machine}</span>
+                    </div>
+                    <div class="ticket-info-row">
+                        <span class="ticket-info-label">Description:</span>
+                        <span>${ticket.description}</span>
+                    </div>
+                    <div class="ticket-info-row">
+                        <span class="ticket-info-label">Reported:</span>
+                        <span>${ticket.reportedDate}</span>
+                    </div>
+                    <div class="ticket-info-row">
+                        <span class="ticket-info-label">Assigned To:</span>
+                        <span>${ticket.assignedTo || 'Not assigned'}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Populate form fields
+        function populateForm(ticket, mode) {
+            if (mode === 'assign') {
+                document.getElementById('ticketIdAssign').value = ticket.ticketId;
+                document.getElementById('assignTo').value = ticket.assignedTo || '';
+                document.getElementById('priority').value = ticket.priority || '';
+            } else if (mode === 'update') {
+                document.getElementById('ticketIdUpdate').value = ticket.ticketId;
+                document.getElementById('updateStatus').value = ticket.status || '';
+                document.getElementById('rootCause').value = ticket.rootCause || '';
+                document.getElementById('actionTaken').value = ticket.actionTaken || '';
+                document.getElementById('partsUsed').value = ticket.partsUsed || '';
+            } else if (mode === 'close') {
+                document.getElementById('ticketIdClose').value = ticket.ticketId;
+                document.getElementById('finalRootCause').value = ticket.rootCause || '';
+                document.getElementById('finalSolution').value = ticket.actionTaken || '';
+            }
+        }
+
+        // Form submissions
+        document.getElementById('assignForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                action: 'assignTicket',
+                ticketId: document.getElementById('ticketIdAssign').value,
+                assignedTo: document.getElementById('assignTo').value,
+                priority: document.getElementById('priority').value,
+                targetDate: document.getElementById('targetDate').value,
+                notes: document.getElementById('assignmentNotes').value
+            };
+
+            await submitForm(data, 'Ticket assigned successfully');
+        });
+
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                action: 'updateTicket',
+                ticketId: document.getElementById('ticketIdUpdate').value,
+                status: document.getElementById('updateStatus').value,
+                rootCause: document.getElementById('rootCause').value,
+                actionTaken: document.getElementById('actionTaken').value,
+                partsUsed: document.getElementById('partsUsed').value,
+                progressNotes: document.getElementById('progressNotes').value
+            };
+
+            await submitForm(data, 'Ticket updated successfully');
+        });
+
+        document.getElementById('closeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const action = document.getElementById('closeAction').value;
+            
+            if (!action) {
+                showMessage('Please select an action (Close or Reopen)', 'error');
+                return;
+            }
+
+            const data = {
+                action: action === 'Close' ? 'closeTicket' : 'reopenTicket',
+                ticketId: document.getElementById('ticketIdClose').value,
+                closingNotes: document.getElementById('closingNotes').value
+            };
+
+            if (action === 'Close') {
+                data.finalRootCause = document.getElementById('finalRootCause').value;
+                data.finalSolution = document.getElementById('finalSolution').value;
+                data.verification = document.getElementById('verification').value;
+                data.preventiveAction = document.getElementById('preventiveAction').value;
+            } else {
+                data.reopenReason = document.getElementById('reopenReason').value;
+                data.newPriority = document.getElementById('reopenPriority').value;
+            }
+
+            await submitForm(data, action === 'Close' ? 'Ticket closed successfully' : 'Ticket reopened successfully');
+        });
+
+        // Submit form data
+        async function submitForm(data, successMessage) {
+            showLoading(true);
+            clearMessage();
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage(successMessage, 'success');
+                    setTimeout(() => {
+                        resetCurrentForm();
+                    }, 2000);
+                } else {
+                    showMessage(result.message || 'Operation failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Toggle close/reopen fields
+        function toggleCloseFields() {
+            const action = document.getElementById('closeAction').value;
+            const closeFields = document.getElementById('closeFields');
+            const reopenFields = document.getElementById('reopenFields');
+            const submitBtn = document.getElementById('submitCloseBtn');
+
+            if (action === 'Close') {
+                closeFields.style.display = 'block';
+                reopenFields.style.display = 'none';
+                submitBtn.textContent = 'Close Ticket';
+                submitBtn.className = 'btn btn-success';
+            } else if (action === 'Reopen') {
+                closeFields.style.display = 'none';
+                reopenFields.style.display = 'block';
+                submitBtn.textContent = 'Reopen Ticket';
+                submitBtn.className = 'btn btn-danger';
+            } else {
+                closeFields.style.display = 'none';
+                reopenFields.style.display = 'none';
+            }
+        }
+
+        // Reset forms
+        function resetForm(mode) {
+            if (mode === 'assign') {
+                document.getElementById('assignForm').reset();
+                document.getElementById('ticketInfoAssign').innerHTML = '';
+            } else if (mode === 'update') {
+                document.getElementById('updateForm').reset();
+                document.getElementById('ticketInfoUpdate').innerHTML = '';
+            } else if (mode === 'close') {
+                document.getElementById('closeForm').reset();
+                document.getElementById('ticketInfoClose').innerHTML = '';
+                toggleCloseFields();
+            }
+            clearMessage();
+        }
+
+        function resetCurrentForm() {
+            const activeSection = document.querySelector('.form-section.active');
+            if (activeSection.id === 'assignSection') resetForm('assign');
+            else if (activeSection.id === 'updateSection') resetForm('update');
+            else if (activeSection.id === 'closeSection') resetForm('close');
+        }
+
+        // UI helpers
+        function showMessage(message, type) {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="message message-${type} show">${message}</div>`;
+            
+            setTimeout(() => {
+                clearMessage();
+            }, 5000);
+        }
+
+        function clearMessage() {
+            document.getElementById('messageArea').innerHTML = '';
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('loadingArea');
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
